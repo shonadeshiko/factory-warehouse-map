@@ -1,0 +1,12 @@
+{
+ "total": 492371,
+ "by_tier": {
+  "D_zone": 257548,
+  "D_jun": 153703,
+  "D_tag": 39977,
+  "D_out": 16623,
+  "B": 13062,
+  "C": 11458
+ },
+ "source": "n02 national_candidates_tiered.gpkg"
+}
