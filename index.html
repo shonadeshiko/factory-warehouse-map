@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全国の工場・倉庫候補マップ（2026）</title>
 <meta name="description" content="公開データ（Overture Maps・OpenStreetMap・都市計画の用途地域・国土数値情報）から、全国の建築面積300m²以上の工場・倉庫の候補建物 492,371棟を、根拠の強さで色分けした Web 地図。PLATEAU と PRTR での答え合わせの結果も載せている。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1519);--panel:light-dark(#eff3f3,#14232a);--ink:light-dark(#13201f,#e4eeee);--mute:light-dark(#53625f,#9db0b0);--line:light-dark(#d3dcdc,#28393f);--acc:light-dark(#1d566c,#7fc4cf)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
 /* 全セクションで同じ幅・同じ左右の余白にして、ヘッダと地図の左端をそろえる */
 :root{--page:1400px;--gut:clamp(12px,2.5vw,40px)}
 .band{padding:clamp(20px,3.5vw,48px) var(--gut)}
@@ -44,7 +42,7 @@ label.chk input{width:20px;height:20px;margin:0}
 #map{position:absolute;inset:0}
 .hud{position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.5;pointer-events:none;max-width:calc(100% - 70px);z-index:1}
 .note{max-width:var(--page);margin:6px auto 0;font-size:13px;color:var(--mute)}
-.maplibregl-popup-content{font:13px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:#13201f;padding:10px 12px;border-radius:10px;max-width:280px}
+.maplibregl-popup-content{font:13px/1.5 system-ui,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;color:#13201f;padding:10px 12px;border-radius:10px;max-width:280px}
 .maplibregl-popup-content table{border-collapse:collapse;width:100%;margin-top:4px}
 .maplibregl-popup-content td{padding:2px 4px;border-bottom:1px solid #e3e8e8;vertical-align:top}
 .maplibregl-popup-content td:first-child{color:#53625f;white-space:nowrap}
@@ -84,8 +82,8 @@ ul{padding-left:1.2em;margin:8px 0}li{margin:4px 0}
 <div class="seg" id="regions" role="group" aria-label="地域へ移動"></div>
 </div>
 <div class="bar chks" id="cls" role="group" aria-label="表示する根拠"></div>
-<div class="fig"><div id="map"></div><div class="hud" id="hud">ズーム11より拡大すると建物の形が出ます。クリックで詳細</div></div>
-<p class="note">ズーム10以下は建物の代表点。軽くするため、縮小しているときは大きい建物だけ出す（ズーム4〜6は1万m²以上、7〜8は3千m²以上、9は1千m²以上、10で全部）。ズーム11以上は建物ポリゴン。背景は国土地理院 淡色地図。</p>
+<div class="fig"><div id="map"></div><div class="hud" id="hud">ズーム13より拡大すると建物の形が出ます。クリックで詳細</div></div>
+<p class="note">ズーム12以下は建物の代表点。軽くするため、縮小しているときは大きい建物だけ出す（ズーム4〜6は1万m²以上、7〜8は3千m²以上、9〜10は1千m²以上、11で全部）。ズーム13以上は建物ポリゴン。背景は国土地理院 淡色地図。</p>
 </section>
 
 <section class="band"><div class="wrap">
@@ -155,19 +153,19 @@ document.getElementById("cls").innerHTML=CLS.map(c=>`<label class="chk"><input t
 document.getElementById("regions").innerHTML=REG.map(([l],i)=>`<button data-i="${i}" aria-pressed="${i===0}">${l}</button>`).join("");
 
 const protocol=new pmtiles.Protocol();maplibregl.addProtocol("pmtiles",protocol.tile);
-const url="pmtiles://"+new URL("data/candidates_v2.pmtiles",location.href).href;
+const url="pmtiles://"+new URL("data/candidates_v3.pmtiles",location.href).href;
 const colorExpr=["match",["get","t"],"B","#f47230","C","#f47230","D_tag","#f47230","D_zone","#00b894","D_jun","#f2a600","D_out","#ee7fac","#888"];
 const map=new maplibregl.Map({container:"map",center:REG[0][1],zoom:REG[0][2],minZoom:3.5,maxZoom:18,hash:true,attributionControl:false,
  style:{version:8,sources:{
   pale:{type:"raster",tiles:["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],tileSize:256,maxzoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 淡色地図</a>'},
   c:{type:"vector",url,attribution:"© Overture Maps Foundation, © OpenStreetMap contributors, 国土交通省 都市計画決定GIS・国土数値情報 を加工"}},
  layers:[{id:"pale",type:"raster",source:"pale"},
-  {id:"bld",type:"fill",source:"c","source-layer":"bld",minzoom:11,paint:{"fill-color":colorExpr,"fill-opacity":0.72}},
-  {id:"bldl",type:"line",source:"c","source-layer":"bld",minzoom:13,paint:{"line-color":"#ffffff","line-width":0.6,"line-opacity":0.8}},
-  {id:"sel",type:"line",source:"c","source-layer":"bld",minzoom:11,filter:["==",["get","a"],-1],paint:{"line-color":"#13201f","line-width":2.5}}]}});
-const PTS=[["p1",4],["p2",7],["p3",9],["p4",10]];
-map.on("load",()=>{for(const [id,mz] of PTS.slice().reverse())map.addLayer({id,type:"circle",source:"c","source-layer":id,minzoom:mz,maxzoom:11,
- paint:{"circle-color":colorExpr,"circle-radius":["interpolate",["linear"],["zoom"],4,1.4,8,2,10.9,3.2],"circle-opacity":0.85}},"bld");applyFilter()});
+  {id:"bld",type:"fill",source:"c","source-layer":"bld",minzoom:13,paint:{"fill-color":colorExpr,"fill-opacity":0.72}},
+  {id:"bldl",type:"line",source:"c","source-layer":"bld",minzoom:15,paint:{"line-color":"#ffffff","line-width":0.6,"line-opacity":0.8}},
+  {id:"sel",type:"line",source:"c","source-layer":"bld",minzoom:13,filter:["==",["get","a"],-1],paint:{"line-color":"#13201f","line-width":2.5}}]}});
+const PTS=[["p1",4],["p2",7],["p3",9],["p4",11]];
+map.on("load",()=>{for(const [id,mz] of PTS.slice().reverse())map.addLayer({id,type:"circle",source:"c","source-layer":id,minzoom:mz,maxzoom:13,
+ paint:{"circle-color":colorExpr,"circle-radius":["interpolate",["linear"],["zoom"],4,1.4,8,2,11,3,12.9,4],"circle-opacity":0.85}},"bld");applyFilter()});
 const QL=()=>["bld",...PTS.map(p=>p[0])];
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-left");
@@ -178,7 +176,8 @@ document.getElementById("cls").onchange=e=>{const k=e.target.dataset.k;if(!k)ret
 document.getElementById("regions").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=REG[+b.dataset.i];
  for(const q of document.querySelectorAll("#regions button"))q.setAttribute("aria-pressed",q===b);map.flyTo({center:g[1],zoom:g[2],speed:1.6})};
 const hud=document.getElementById("hud");
-map.on("zoomend",()=>{hud.textContent=map.getZoom()<11?"ズーム11より拡大すると建物の形が出ます。クリックで詳細":"建物をクリックすると根拠・面積・用途地域が出ます"});
+const setHud=()=>{hud.textContent=map.getZoom()<13?"ズーム13より拡大すると建物の形が出ます。クリックで詳細":"建物をクリックすると根拠・面積・用途地域が出ます"};
+map.on("zoomend",setHud);map.on("load",setHud);
 const row=(k,v)=>v?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:"";
 let popup=null;
 map.on("click",e=>{const fs=map.queryRenderedFeatures(e.point,{layers:QL()});
