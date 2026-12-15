@@ -85,7 +85,7 @@ ul{padding-left:1.2em;margin:8px 0}li{margin:4px 0}
 </div>
 <div class="bar chks" id="cls" role="group" aria-label="表示する根拠"></div>
 <div class="fig"><div id="map"></div><div class="hud" id="hud">ズーム11より拡大すると建物の形が出ます。クリックで詳細</div></div>
-<p class="note">ズーム10以下は建物の代表点（混み合うところは小さい建物を省いて表示）。ズーム11以上は建物ポリゴン。背景は国土地理院 淡色地図。</p>
+<p class="note">ズーム10以下は建物の代表点。軽くするため、縮小しているときは大きい建物だけ出す（ズーム4〜6は1万m²以上、7〜8は3千m²以上、9は1千m²以上、10で全部）。ズーム11以上は建物ポリゴン。背景は国土地理院 淡色地図。</p>
 </section>
 
 <section class="band"><div class="wrap">
@@ -155,23 +155,25 @@ document.getElementById("cls").innerHTML=CLS.map(c=>`<label class="chk"><input t
 document.getElementById("regions").innerHTML=REG.map(([l],i)=>`<button data-i="${i}" aria-pressed="${i===0}">${l}</button>`).join("");
 
 const protocol=new pmtiles.Protocol();maplibregl.addProtocol("pmtiles",protocol.tile);
-const url="pmtiles://"+new URL("data/candidates.pmtiles",location.href).href;
+const url="pmtiles://"+new URL("data/candidates_v2.pmtiles",location.href).href;
 const colorExpr=["match",["get","t"],"B","#f47230","C","#f47230","D_tag","#f47230","D_zone","#00b894","D_jun","#f2a600","D_out","#ee7fac","#888"];
 const map=new maplibregl.Map({container:"map",center:REG[0][1],zoom:REG[0][2],minZoom:3.5,maxZoom:18,hash:true,attributionControl:false,
  style:{version:8,sources:{
   pale:{type:"raster",tiles:["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],tileSize:256,maxzoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 淡色地図</a>'},
   c:{type:"vector",url,attribution:"© Overture Maps Foundation, © OpenStreetMap contributors, 国土交通省 都市計画決定GIS・国土数値情報 を加工"}},
  layers:[{id:"pale",type:"raster",source:"pale"},
-  {id:"pts",type:"circle",source:"c","source-layer":"pts",maxzoom:11,paint:{"circle-color":colorExpr,"circle-radius":["interpolate",["linear"],["zoom"],4,1.1,8,1.8,10.9,3.2],"circle-opacity":0.85}},
   {id:"bld",type:"fill",source:"c","source-layer":"bld",minzoom:11,paint:{"fill-color":colorExpr,"fill-opacity":0.72}},
   {id:"bldl",type:"line",source:"c","source-layer":"bld",minzoom:13,paint:{"line-color":"#ffffff","line-width":0.6,"line-opacity":0.8}},
   {id:"sel",type:"line",source:"c","source-layer":"bld",minzoom:11,filter:["==",["get","a"],-1],paint:{"line-color":"#13201f","line-width":2.5}}]}});
+const PTS=[["p1",4],["p2",7],["p3",9],["p4",10]];
+map.on("load",()=>{for(const [id,mz] of PTS.slice().reverse())map.addLayer({id,type:"circle",source:"c","source-layer":id,minzoom:mz,maxzoom:11,
+ paint:{"circle-color":colorExpr,"circle-radius":["interpolate",["linear"],["zoom"],4,1.4,8,2,10.9,3.2],"circle-opacity":0.85}},"bld");applyFilter()});
+const QL=()=>["bld",...PTS.map(p=>p[0])];
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-left");
 map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
 function applyFilter(){const ts=CLS.filter(c=>on.has(c.k)).flatMap(c=>c.t);const f=["in",["get","t"],["literal",ts]];
- for(const id of ["pts","bld","bldl"])map.setFilter(id,f)}
-map.on("load",applyFilter);
+ for(const id of ["bld","bldl",...PTS.map(p=>p[0])])if(map.getLayer(id))map.setFilter(id,f)}
 document.getElementById("cls").onchange=e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?on.add(k):on.delete(k);applyFilter()};
 document.getElementById("regions").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=REG[+b.dataset.i];
  for(const q of document.querySelectorAll("#regions button"))q.setAttribute("aria-pressed",q===b);map.flyTo({center:g[1],zoom:g[2],speed:1.6})};
@@ -179,7 +181,7 @@ const hud=document.getElementById("hud");
 map.on("zoomend",()=>{hud.textContent=map.getZoom()<11?"ズーム11より拡大すると建物の形が出ます。クリックで詳細":"建物をクリックすると根拠・面積・用途地域が出ます"});
 const row=(k,v)=>v?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:"";
 let popup=null;
-map.on("click",e=>{const fs=map.queryRenderedFeatures(e.point,{layers:["bld","pts"]});
+map.on("click",e=>{const fs=map.queryRenderedFeatures(e.point,{layers:QL()});
  if(popup)popup.remove();map.setFilter("sel",["==",["get","a"],-1]);if(!fs.length)return;const p=fs[0].properties,T=TIER[p.t]||["",""];
  let h=`<b><span class="sw" style="background:${colorOf(p.t)};width:12px;height:12px;vertical-align:-1px"></span> ${esc(p.t)}　${esc(T[0])}</b><table>`;
  if(fs[0].layer.id==="bld"){
@@ -187,7 +189,7 @@ map.on("click",e=>{const fs=map.queryRenderedFeatures(e.point,{layers:["bld","pt
   map.setFilter("sel",["all",["==",["get","a"],p.a],["==",["get","t"],p.t],["==",["get","c"],p.c]]);
  }else h+=row("建築面積",Number(p.a).toLocaleString()+" m²")+`</table><div style="color:#53625f;margin-top:4px">拡大すると建物の形と詳細が出ます</div>`;
  popup=new maplibregl.Popup({maxWidth:"300px"}).setLngLat(e.lngLat).setHTML(h).addTo(map)});
-map.on("mousemove",e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:["bld","pts"]}).length?"pointer":""});
+map.on("mousemove",e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:QL()}).length?"pointer":""});
 }
 </script>
 </body>
