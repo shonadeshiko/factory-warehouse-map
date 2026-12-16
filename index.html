@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全国の工場・倉庫候補マップ（2026）</title>
-<meta name="description" content="公開データ（Overture Maps・OpenStreetMap・都市計画の用途地域・国土数値情報）から、全国の建築面積300m²以上の工場・倉庫の候補建物 492,371棟を、根拠の強さで色分けした Web 地図。PLATEAU と PRTR での答え合わせの結果も載せている。">
+<meta name="description" content="公開データ（Overture Maps・OpenStreetMap・都市計画の用途地域・国土数値情報・PLATEAU）から、全国の建築面積300m²以上の建物に工場・倉庫らしさの点数を付け、候補 686,229棟を根拠で色分けした Web 地図。PLATEAU と PRTR での答え合わせの結果も載せている。">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js" integrity="sha384-QfbOCebHNw8pQiPAOd2IFee2v2A5VYZxBk0+JGZ5H+3mfzVIp6zsQNkTsfGJot93" crossorigin="anonymous"></script>
@@ -63,17 +63,18 @@ ul{padding-left:1.2em;margin:8px 0}li{margin:4px 0}
 .br .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:3px}
 .br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.t{font-size:13px}.fig{height:70vh}.br{grid-template-columns:7.5em minmax(0,1fr) 3.4em}}
+.br .tr b.old{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink);opacity:.7}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap head"><div>
 <h1>全国の工場・倉庫の<wbr>候補を、<wbr>公開データだけで<wbr>建物単位に拾う</h1>
-<p class="lede">建物の形（Overture Maps）に、工場・倉庫の名前の点、OpenStreetMap の建物タグ、都市計画の用途地域を重ね、建築面積300m²以上の建物に「工場・倉庫らしさ」の根拠を付けました。色は根拠の種類です。拡大すると建物の形が出て、クリックすると根拠・面積・用途地域が見られます。</p>
+<p class="lede">全国の建築面積300m²以上の建物（291万棟）に、「工場・倉庫らしさ」の点数を付けました。点数は、建物用途の分かる3D都市モデル PLATEAU（264市区町村）を正解にして学習したものです。手がかりは、建物の形、周りの建物、都市計画の用途地域、工場・倉庫の名前の点、OpenStreetMap の建物タグです。PLATEAU のある市区町村では、PLATEAU の用途をそのまま使っています。色は根拠の種類です。拡大すると建物の形が出て、クリックすると点数・面積・用途地域が見られます。</p>
 </div>
 <div class="figs" id="figs">
-<div><b>492,371棟</b><span>候補の建物（300m²以上、6種類の根拠の合計）</span></div>
-<div><b>61% ／ 87%</b><span>PLATEAU の264市区町村で答え合わせした「拾えた」／「当たり」（1,000m²以上、緑・橙の候補）</span></div>
-<div><b>71%</b><span>PRTR の届出事業所（製造業など約9,400か所）の建物を候補で拾えた割合</span></div>
+<div><b>417,637棟</b><span>標準の候補（青＋橙、300m²以上）。黄の「広め」まで足すと 686,229棟</span></div>
+<div><b>77% ／ 84%</b><span>1,000m²以上の工場・倉庫を「拾えた」／候補の「当たり」（PLATEAU の市区町村で交差検証）。前の版は 64% ／ 87%</span></div>
+<div><b>76%</b><span>PLATEAU の無い市区町村で、PRTR の届出事業所の建物を標準の候補で拾えた割合（前の版 69%）</span></div>
 </div>
 </div></header>
 
@@ -89,63 +90,60 @@ ul{padding-left:1.2em;margin:8px 0}li{margin:4px 0}
 <section class="band"><div class="wrap">
 <h2>色の意味（根拠の種類）</h2>
 <div class="scroll"><table class="t"><thead><tr><th>色</th><th>根拠と中身</th><th class="n">棟数</th></tr></thead><tbody id="tierTab"></tbody></table></div>
-<p class="small">「緑と橙」（B・C・D_tag・D_zone）を合わせたものを標準の候補（S3）としています。黄（準工業）は住宅・店舗も多い地域なので、足すと拾える割合は上がるが当たりは下がります。</p>
+<p class="small">青と橙を合わせたものを標準の候補としています。黄は、取りこぼしを減らしたいときに足す「広め」の候補で、当たりは下がります。建物をクリックすると、前の版の根拠（名前の点・建物タグ・用途地域など）も出ます。</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2>どのくらい合っているか</h2>
-<p class="lede" style="max-width:56em">建物用途が入っている3D都市モデル PLATEAU（264市区町村）と、化学物質を届け出ている事業所の一覧 PRTR（全国、約9,400か所）の2つで答え合わせしました。<b>「拾えた」</b>は本物の工場・倉庫のうち候補に入った割合、<b>「当たり」</b>は候補のうち本当に工場・倉庫だった割合です。</p>
+<p class="lede" style="max-width:56em"><b>「拾えた」</b>は本物の工場・倉庫のうち候補に入った割合、<b>「当たり」</b>は候補のうち本当に工場・倉庫だった割合です。点数は PLATEAU の市区町村で学習したので、同じ市区町村で学習と答え合わせをしないよう、市区町村を5つに分けて「4つで学習し、残り1つで答え合わせ」を繰り返しました（交差検証）。さらに、化学物質を届け出ている事業所の一覧 PRTR でも確かめました。</p>
 <div class="cols" style="margin-top:20px">
 <div>
-<h3>根拠を足していくと（PLATEAU、1,000m²以上の49,033棟）</h3>
-<div class="scroll"><table class="t" id="stageTab"><thead><tr><th>段階</th><th class="n">拾えた%</th><th class="n">当たり%</th><th class="n">PRTR 拾えた%</th></tr></thead><tbody></tbody></table></div>
-<p class="small">PRTR は場所しか分からないので「当たり」は測れない。300m²以上の小さい建物まで含めると、S3 は拾えた 46.8%・当たり 81.8% に下がる。</p>
+<h3>前の版と比べると（1,000m²以上）</h3>
+<div class="scroll"><table class="t" id="stageTab"><thead><tr><th>作り方</th><th class="n">拾えた%</th><th class="n">当たり%</th><th class="n">PRTR 拾えた%</th></tr></thead><tbody></tbody></table></div>
+<p class="small">拾えた・当たりは PLATEAU の市区町村での交差検証（正解は 45,132棟）。PRTR は PLATEAU の無い市区町村の事業所の建物（4,627棟）で、学習にも青の根拠にも使っていない場所。PRTR は場所しか分からないので当たりは測れない。300m²以上まで含めると、標準は拾えた 57.6%・当たり 81.8%（前の版 52.4%・81.8%）。</p>
 </div>
 <div>
-<h3>地方ごと（PLATEAU、S3、1,000m²以上）</h3>
+<h3>地方ごと（1,000m²以上、交差検証）</h3>
 <div class="seg" id="rmode" role="group" aria-label="指標" style="margin-bottom:6px"><button data-k="r" aria-pressed="true">拾えた%</button><button data-k="p" aria-pressed="false">当たり%</button></div>
 <div class="bars" id="regBars"></div>
-<p class="small">名前の横の数字は答え合わせした市区町村の数。北海道は札幌市を含む2市だけ。工場・倉庫の数で重みは大きく違う（関東 16,882棟、北海道 866棟）。</p>
+<p class="small">棒が今の版（点数・標準）、細い線が前の版。名前の横の数字は正解の工場・倉庫の棟数。北海道は札幌市を含む2市だけ。</p>
 </div>
 </div>
 
 <div class="panel" style="margin-top:28px">
 <h2>読み方の注意</h2>
 <ul>
-<li><b>大きい工場・倉庫ほど拾える</b>。PRTR では従業員301人以上の事業所の 84.5% を拾えたが、50人以下は 62.5%。</li>
-<li>PRTR で拾えなかった事業所の 56% は<b>用途地域の外</b>（市街化調整区域や都市計画区域外）にあった。ピンクの「用途地域の外の大きな建物」で一部を補えるが、農業用のハウスや畜舎が混ざる可能性がある（未確認）。</li>
-<li>東京23区で外れを調べると、工業系の用途地域の中にある事務所・清掃工場など・マンションが多かった（全国では未確認）。用途地域だけを根拠にした緑の建物は「そのあたりは工業地」という意味で、1棟ずつ工場と確かめたわけではない。</li>
-<li>PLATEAU は都市部に偏り、PRTR は化学物質を扱う従業員21人以上の事業所に偏る。<b>PLATEAU の無い地方部の精度は確かめていない</b>。豊田市・四日市市・倉敷市などは PLATEAU の建物用途が空で、答え合わせができていない。</li>
-<li>OpenStreetMap のタグの付き方は地域で違う。用途地域のデータが無い市町村（高知・徳島・鳥取の一部など）では緑・黄・ピンクが出にくい。</li>
+<li><b>当たりは PLATEAU のある市区町村（都市部）で測った値</b>。点数で足した候補（橙）の約3割は用途地域の外（市街化調整区域や都市計画区域外）にあり、地方の用途地域の外での当たりは測れていない。農業用のハウスや畜舎が混ざる可能性がある（未確認）。</li>
+<li>知らない地方に当てた想定（都道府県ごとに分けた交差検証）では、1,000m²以上で拾えた 73.6%・当たり 84.4% と少し下がる。</li>
+<li>青（PLATEAU）は PLATEAU の建物用途そのもの。431（運輸倉庫施設）のうち駅・駐車場は外したが、PLATEAU の用途の年次・誤りはそのまま入る。</li>
+<li><b>大きい工場・倉庫ほど拾える</b>。小さい建物（300m²以上）まで含めると、拾えた割合は 6割に届かない。</li>
+<li>点数の手がかりで一番効いているのは前の版の根拠（名前の点・タグ・用途地域）で、次が「周りの建物に工業系の根拠がどれだけあるか」。OpenStreetMap のタグの付き方や用途地域のデータの有無は地域で違うので、その差は点数にも入る。</li>
 <li>研究の試作です。個々の建物が工場・倉庫かどうかを保証するものではありません。</li>
 </ul>
-<p class="small">出典: Overture Maps Foundation（buildings・places・base/land_use、2026-10-21.0、建物・land_use は © OpenStreetMap contributors を含む、ODbL）、国土交通省「都市計画決定GISデータ」（R7）、国土数値情報（L05 工業用地 2009、N03 行政区域 2025、N06 高速道路 2024）を加工。答え合わせ: 国土交通省 PLATEAU（建物用途）、環境省 PRTR 個別事業所データ（2024年度排出、位置は国土地理院の住所検索で付与）。背景は国土地理院 淡色地図。地図データは EPSG:3857 のベクタタイル（元データは JGD2011、EPSG:6668）。2026-12-15 作成。</p>
+<p class="small">出典: Overture Maps Foundation（buildings・places・base/land_use、2026-10-21.0、建物・land_use は © OpenStreetMap contributors を含む、ODbL）、国土交通省「都市計画決定GISデータ」（R7）・PLATEAU（建物用途）、国土数値情報（L05 工業用地 2009、N03 行政区域 2025、N06 高速道路 2024）を加工。答え合わせ: 環境省 PRTR 個別事業所データ（2024年度排出、位置は国土地理院の住所検索で付与）。点数は LightGBM（PLATEAU の264市区町村の建物用途で学習）。背景は国土地理院 淡色地図。地図データは EPSG:3857 のベクタタイル（元データは JGD2011、EPSG:6668）。2026-12-16 更新（前の版 2026-12-15）。</p>
 </div>
 </div></section>
 
 <script>
 {
 const CLS=[
- {k:"strong",t:["B","C","D_tag"],c:"#f47230",l:"名前の点・建物のタグ（B・C・D_tag）"},
- {k:"zone",t:["D_zone"],c:"#00b894",l:"工業系の用途地域・工業用地（D_zone）"},
- {k:"jun",t:["D_jun"],c:"#f2a600",l:"準工業地域だけ（D_jun）"},
- {k:"out",t:["D_out"],c:"#ee7fac",l:"用途地域の外の大きな建物（D_out）"}];
-const TIER={B:["工場・倉庫の施設の点","工場・倉庫などの施設の点（Overture places）が建物に入る",13062],
- C:["建物タグ（倉庫など）","OpenStreetMap の建物タグが warehouse など",11458],
- D_tag:["建物タグ（industrial）","OpenStreetMap の建物タグが industrial",39977],
- D_zone:["工業系の用途地域・工業用地","工業地域・工業専用地域、国土数値情報の工業用地、OSM の工業の土地利用の中",257548],
- D_jun:["準工業地域だけ","準工業地域の中で、ほかの根拠が無い",153703],
- D_out:["用途地域の外の大きな建物","用途地域の外で建築面積3,000m²以上（工業系の根拠なし）",16623]};
-const colorOf=t=>CLS.find(c=>c.t.includes(t)).c;
+ {k:"A",t:["A"],c:"#3567d6",l:"PLATEAU の用途が工場・倉庫（A）"},
+ {k:"M",t:["M"],c:"#f47230",l:"点数が高い（M、標準）"},
+ {k:"M2",t:["M2"],c:"#f2a600",l:"点数がやや高い（M2、広め）"}];
+const TIER={A:["PLATEAU の用途が工場・倉庫","PLATEAU の建物用途が 431（運輸倉庫施設）・441（工場）。駅・駐車場は除く。PLATEAU の用途がある264市区町村だけ",149622],
+ M:["点数が高い（標準）","工場・倉庫らしさの点数が 0.56 以上。当たりを前の版の標準と同じにしたしきい値。PLATEAU で工場・倉庫でないと分かる建物は除く",268015],
+ M2:["点数がやや高い（広め）","点数が 0.34 以上 0.56 未満。当たりを前の版の「準工業まで」と同じにしたしきい値",268592]};
+const OLD={B:"工場・倉庫などの施設の点",C:"建物タグ（倉庫など）",D_tag:"建物タグ（industrial）",D_zone:"工業系の用途地域・工業用地",D_jun:"準工業地域だけ",D_out:"用途地域の外の大きな建物"};
+const colorOf=t=>(CLS.find(c=>c.t.includes(t))||{c:"#888"}).c;
 const REG=[["全国",[137.5,37.2],4.3],["京浜",[139.72,35.52],11],["中京",[136.88,35.05],10.5],["阪神",[135.42,34.62],11],["北九州",[130.88,33.9],11],["札幌",[141.38,43.08],11]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const on=new Set(CLS.map(c=>c.k));
 
 document.getElementById("tierTab").innerHTML=Object.entries(TIER).map(([k,[l,d,n]])=>`<tr><td><span class="sw" style="background:${colorOf(k)}"></span></td><td><b>${esc(k)}　${esc(l)}</b><div class="small">${esc(d)}</div></td><td class="n">${n.toLocaleString()}</td></tr>`).join("");
-const ST=[["S1　B+C",9.5,91.3,6.6],["S2　+D_tag",20.7,92.6,16.9],["S3　+D_zone（標準）",61.0,86.9,71.2,1],["S4　+D_jun",70.3,79.3,78.6],["S3+D_out",63.8,86.0,73.9]];
+const ST=[["前の版（名前・タグ・用途地域、S3）",64.4,86.9,68.6],["前の版＋準工業（S4）",75.0,79.2,74.6],["今の版・標準（青＋橙）",76.8,84.4,75.8,1],["今の版・広め（＋黄）",88.8,76.5,87.2]];
 document.querySelector("#stageTab tbody").innerHTML=ST.map(r=>`<tr${r[4]?' class="em"':""}><td>${esc(r[0])}</td><td class="n">${r[1].toFixed(1)}</td><td class="n">${r[2].toFixed(1)}</td><td class="n">${r[3].toFixed(1)}</td></tr>`).join("");
-const RG=[["北海道",2,866,42.8,87.1],["東北",11,1449,68.9,83.0],["関東",127,16882,55.7,85.1],["北陸甲信越",15,2564,54.0,88.6],["東海",40,11692,64.7,90.5],["近畿",22,7207,65.5,86.8],["中国",12,2613,76.0,85.3],["四国",8,974,52.1,87.5],["九州沖縄",24,4786,62.2,85.7],["全体",264,49033,61.0,86.9]];
-function bars(m){document.getElementById("regBars").innerHTML=RG.map(r=>{const v=m==="r"?r[3]:r[4];return `<div class="br"><span>${r[0]==="全体"?"<b>全体</b>":esc(r[0])} <span class="small">${r[1]}</span></span><span class="tr"><i style="width:${v}%"></i></span><em>${v.toFixed(1)}%</em></div>`}).join("")}
+const RG=[["北海道",839,43.4,87.1,60.1,85.0],["東北",1392,69.3,83.0,78.1,80.5],["関東",15554,58.7,85.1,75.0,82.5],["北陸甲信越",2305,59.3,88.6,76.4,82.1],["東海",11042,66.4,90.5,79.2,88.6],["近畿",6704,68.5,86.8,73.4,85.3],["中国",2403,82.3,85.3,87.8,84.4],["四国",856,56.2,87.5,69.6,81.2],["九州沖縄",4037,70.7,85.7,81.2,82.1],["全体",45132,64.4,86.9,76.8,84.4]];
+function bars(m){document.getElementById("regBars").innerHTML=RG.map(r=>{const v=m==="r"?r[4]:r[5],o=m==="r"?r[2]:r[3];return `<div class="br"><span>${r[0]==="全体"?"<b>全体</b>":esc(r[0])} <span class="small">${r[1].toLocaleString()}</span></span><span class="tr"><i style="width:${v}%"></i><b class="old" style="left:${o}%" title="前の版 ${o.toFixed(1)}%"></b></span><em>${v.toFixed(1)}%</em></div>`}).join("")}
 bars("r");
 document.getElementById("rmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;for(const q of document.querySelectorAll("#rmode button"))q.setAttribute("aria-pressed",q===b);bars(b.dataset.k)};
 
@@ -153,12 +151,12 @@ document.getElementById("cls").innerHTML=CLS.map(c=>`<label class="chk"><input t
 document.getElementById("regions").innerHTML=REG.map(([l],i)=>`<button data-i="${i}" aria-pressed="${i===0}">${l}</button>`).join("");
 
 const protocol=new pmtiles.Protocol();maplibregl.addProtocol("pmtiles",protocol.tile);
-const url="pmtiles://"+new URL("data/candidates_v3.pmtiles",location.href).href;
-const colorExpr=["match",["get","t"],"B","#f47230","C","#f47230","D_tag","#f47230","D_zone","#00b894","D_jun","#f2a600","D_out","#ee7fac","#888"];
+const url="pmtiles://"+new URL("data/candidates_v4.pmtiles",location.href).href;
+const colorExpr=["match",["get","t"],"A","#3567d6","M","#f47230","M2","#f2a600","#888"];
 const map=new maplibregl.Map({container:"map",center:REG[0][1],zoom:REG[0][2],minZoom:3.5,maxZoom:18,hash:true,attributionControl:false,
  style:{version:8,sources:{
   pale:{type:"raster",tiles:["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],tileSize:256,maxzoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 淡色地図</a>'},
-  c:{type:"vector",url,attribution:"© Overture Maps Foundation, © OpenStreetMap contributors, 国土交通省 都市計画決定GIS・国土数値情報 を加工"}},
+  c:{type:"vector",url,attribution:"© Overture Maps Foundation, © OpenStreetMap contributors, 国土交通省 都市計画決定GIS・PLATEAU・国土数値情報 を加工"}},
  layers:[{id:"pale",type:"raster",source:"pale"},
   {id:"bld",type:"fill",source:"c","source-layer":"bld",minzoom:13,paint:{"fill-color":colorExpr,"fill-opacity":0.72}},
   {id:"bldl",type:"line",source:"c","source-layer":"bld",minzoom:15,paint:{"line-color":"#ffffff","line-width":0.6,"line-opacity":0.8}},
@@ -176,15 +174,16 @@ document.getElementById("cls").onchange=e=>{const k=e.target.dataset.k;if(!k)ret
 document.getElementById("regions").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=REG[+b.dataset.i];
  for(const q of document.querySelectorAll("#regions button"))q.setAttribute("aria-pressed",q===b);map.flyTo({center:g[1],zoom:g[2],speed:1.6})};
 const hud=document.getElementById("hud");
-const setHud=()=>{hud.textContent=map.getZoom()<13?"ズーム13より拡大すると建物の形が出ます。クリックで詳細":"建物をクリックすると根拠・面積・用途地域が出ます"};
+const setHud=()=>{hud.textContent=map.getZoom()<13?"ズーム13より拡大すると建物の形が出ます。クリックで詳細":"建物をクリックすると点数・面積・用途地域が出ます"};
 map.on("zoomend",setHud);map.on("load",setHud);
 const row=(k,v)=>v?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:"";
+const USE={"431":"431 運輸倉庫施設","441":"441 工場"};
 let popup=null;
 map.on("click",e=>{const fs=map.queryRenderedFeatures(e.point,{layers:QL()});
  if(popup)popup.remove();map.setFilter("sel",["==",["get","a"],-1]);if(!fs.length)return;const p=fs[0].properties,T=TIER[p.t]||["",""];
  let h=`<b><span class="sw" style="background:${colorOf(p.t)};width:12px;height:12px;vertical-align:-1px"></span> ${esc(p.t)}　${esc(T[0])}</b><table>`;
  if(fs[0].layer.id==="bld"){
-  h+=row("種別",p.f)+row("建築面積",Number(p.a).toLocaleString()+" m²")+row("用途地域",p.y||"（データなし・外）")+row("区域区分",p.s)+row("施設名",p.n)+row("市区町村",p.c)+"</table>";
+  h+=row("点数",p.p!==undefined?Number(p.p).toFixed(2):"")+row("PLATEAU の用途",USE[p.u]||p.u)+row("前の版の根拠",p.o?`${p.o}（${OLD[p.o]||""}）`:"なし")+row("種別",p.f)+row("建築面積",Number(p.a).toLocaleString()+" m²")+row("用途地域",p.y||"（データなし・外）")+row("区域区分",p.s)+row("施設名",p.n)+row("市区町村",p.c)+"</table>";
   map.setFilter("sel",["all",["==",["get","a"],p.a],["==",["get","t"],p.t],["==",["get","c"],p.c]]);
  }else h+=row("建築面積",Number(p.a).toLocaleString()+" m²")+`</table><div style="color:#53625f;margin-top:4px">拡大すると建物の形と詳細が出ます</div>`;
  popup=new maplibregl.Popup({maxWidth:"300px"}).setLngLat(e.lngLat).setHTML(h).addTo(map)});
